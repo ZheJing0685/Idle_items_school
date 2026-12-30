@@ -16,14 +16,14 @@ jobs:
       
       # Build frontend
       - name: Build Frontend
-        working-directory: frontend
+        working-directory: idle-items-school-frontend
         run: |
           npm ci
           npm run build
       
       # Build backend
       - name: Build Backend
-        working-directory: backend
+        working-directory: idle-items-school-backend
         run: |
           mvn -B package --file pom.xml -DskipTests
       
@@ -31,14 +31,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: frontend-build
-          path: frontend/dist
+          path: idle-items-school-frontend/dist
           retention-days: 7
       
       - name: Upload backend build
         uses: actions/upload-artifact@v4
         with:
           name: backend-build
-          path: backend/target/school-1.0.0.jar
+          path: idle-items-school-backend/school-web/target/school-web-1.0.0.jar
           retention-days: 7
 
   deploy:
@@ -54,13 +54,13 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: backend-build
-          path: backend/target/
+          path: idle-items-school-backend/school-web/target/
 
       - name: Download frontend build
         uses: actions/download-artifact@v4
         with:
           name: frontend-build
-          path: frontend/dist/
+          path: idle-items-school-frontend/dist/
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -75,19 +75,19 @@ jobs:
       - name: Build and push backend image
         uses: docker/build-push-action@v6
         with:
-          context: ./backend
-          file: ./backend/Dockerfile
+          context: ./idle-items-school-backend
+          file: ./idle-items-school-backend/Dockerfile
           push: true
-          tags: ghcr.io/${{ github.repository }}/backend:latest,ghcr.io/${{ github.repository }}/backend:${{ github.sha }}
+          tags: ghcr.io/${{ github.repository }}/idle-items-school-backend:latest,ghcr.io/${{ github.repository }}/idle-items-school-backend:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Build and push frontend image
         uses: docker/build-push-action@v6
         with:
-          context: ./frontend
-          file: ./frontend/Dockerfile
+          context: ./idle-items-school-frontend
+          file: ./idle-items-school-frontend/Dockerfile
           push: true
-          tags: ghcr.io/${{ github.repository }}/frontend:latest,ghcr.io/${{ github.repository }}/frontend:${{ github.sha }}
+          tags: ghcr.io/${{ github.repository }}/idle-items-school-frontend:latest,ghcr.io/${{ github.repository }}/idle-items-school-frontend:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

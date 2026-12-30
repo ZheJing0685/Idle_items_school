@@ -1,0 +1,40 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  h2:
+    console:
+      enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.H2Dialect
+  flyway:
+    enabled: false
+  sql:
+    init:
+      mode: never
+
+jwt:
+  secret: "${JWT_SECRET}"
+  expiration: "${JWT_EXPIRATION:3600000}"
+  refresh-expiration: "${JWT_REFRESH_EXPIRATION:604800000}"
+
+file:
+  upload-path: ./test-uploads/
+
+rate-limit:
+  default-limit: 10000
+  default-window: 60
+  login-limit: 1000
+  login-window: 60
+
+app:
+  encryption:
+    secret-key: "${ENCRYPTION_SECRET_KEY}"

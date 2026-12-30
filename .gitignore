@@ -26,10 +26,10 @@ nbdist/
 .nb-gradle/
 
 # ==================== Frontend ====================
-frontend/node_modules/
-frontend/dist/
-frontend/.next/
-frontend/out/
+idle-items-school-frontend/node_modules/
+idle-items-school-frontend/dist/
+idle-items-school-frontend/.next/
+idle-items-school-frontend/out/
 node_modules/
 
 # ==================== Logs ====================
@@ -37,7 +37,7 @@ node_modules/
 logs/
 !logs/.gitkeep
 !**/logs/.gitkeep
-backend/logs/
+idle-items-school-backend/logs/
 
 # ==================== IDE & Editor ====================
 # IntelliJ IDEA
@@ -74,20 +74,21 @@ ehthumbs.db
 !.env.example
 
 # Backend environment configs
-backend/.env
-backend/.env.local
-backend/.env.*.local
-!backend/.env.example
-backend/src/main/resources/application-local.yml
+idle-items-school-backend/.env
+idle-items-school-backend/.env.local
+idle-items-school-backend/.env.*.local
+!idle-items-school-backend/.env.example
+idle-items-school-backend/src/main/resources/application-local.yml
+idle-items-school-backend/school-web/src/main/resources/application-local.yml
 
 # Frontend environment configs
-frontend/.env
-frontend/.env.local
-frontend/.env.*.local
-frontend/.env.development
-frontend/.env.production
-frontend/.env.staging
-!frontend/.env.example
+idle-items-school-frontend/.env
+idle-items-school-frontend/.env.local
+idle-items-school-frontend/.env.*.local
+idle-items-school-frontend/.env.development
+idle-items-school-frontend/.env.production
+idle-items-school-frontend/.env.staging
+!idle-items-school-frontend/.env.example
 
 # ==================== Docker ====================
 docker-compose.override.yml
@@ -121,12 +122,12 @@ dump.rdb
 *.rar
 
 # ==================== User Uploads (Runtime Data) ====================
-backend/uploads/
+idle-items-school-backend/uploads/
 uploads/
 
 # ==================== Test Reports & Coverage ====================
-frontend/test-results/
-frontend/tests/reports/
+idle-items-school-frontend/test-results/
+idle-items-school-frontend/tests/reports/
 coverage/
 
 # ==================== Runtime Outputs ====================

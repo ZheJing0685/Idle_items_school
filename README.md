@@ -1,535 +1,295 @@
-
 <div align="center">
 
 # 闲物校园
 
-**闲置不闲，变废为宝，绿色校园，你我共创**
+**校园闲置物品交易平台**
 
-[![CI/CD](https://github.com/2790849976/Idle_items_school/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/2790849976/Idle_items_school/actions/workflows/ci-cd.yml)
-[![Java 17](https://img.shields.io/badge/Java-17-orange)](https://www.oracle.com/java/)
-[![Spring Boot 3.5](https://img.shields.io/badge/Spring%20Boot-3.5.14-green)](https://spring.io/projects/spring-boot)
-[![Vue 3.5](https://img.shields.io/badge/Vue-3.5-brightgreen)](https://vuejs.org/)
-[![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+面向高校学生的二手交易网站，涵盖物品发布与浏览、订单、评价、实时聊天、实名认证和管理后台。
 
-面向高校学生的全功能闲置物品交易平台，覆盖发布、浏览、交易、评价、即时通讯全链路，通过实名认证与管理审核构建可信赖的校园二手交易社区。
+![Java 17](https://img.shields.io/badge/Java-17-orange)
+![Spring Boot 3](https://img.shields.io/badge/Spring%20Boot-3.x-green)
+![Vue 3](https://img.shields.io/badge/Vue-3.x-brightgreen)
+![License](https://img.shields.io/badge/License-MIT-blue)
 
 </div>
 
 ---
 
-## 目录
+## 项目简介
 
-- [平台功能](#平台功能)
-- [系统架构](#系统架构)
-- [项目结构](#项目结构)
-- [快速开始](#快速开始)
-- [配置参考](#配置参考)
-- [API 概览](#api-概览)
-- [安全机制](#安全机制)
-- [数据库设计](#数据库设计)
-- [测试](#测试)
-- [开发规范](#开发规范)
-- [CI/CD](#cicd)
-- [路线图](#路线图)
+闲物校园采用前后端分离结构。后端提供 Spring Boot REST API、JWT 身份认证和 WebSocket 聊天，前端以 Vue 3 构建。MySQL 保存用户、商品和交易等业务数据，Redis 用于缓存、限流和令牌相关功能。
 
----
+## 项目功能
 
-## 平台功能
+| 用户端 | 管理端 |
+| --- | --- |
+| 用户注册、登录、密码找回及资料管理 | 运营数据统计与仪表盘 |
+| 学生实名认证和审核 | 用户、商品和订单管理 |
+| 发布、浏览、搜索和收藏闲置物品 | 商品审核、分类管理及用户反馈 |
+| 下单、支付确认、发货、收货、取消及退款流程 | 实名认证审核和纠纷处理 |
+| 订单评价和纠纷申请 | 管理操作日志 |
+| WebSocket 即时聊天和站内通知 | 服务运行状态与监控指标 |
+| 图片上传、图片处理和分片上传 | 碳减排数据统计 |
 
-### 用户端
+项目涉及的功能以代码实现和接口定义为准。测试账号、密码重置邮件和支付等功能可能需要额外的初始化数据或外部服务。
 
-| 模块 | 功能 |
-|------|------|
-| 用户系统 | 注册、登录、JWT 认证、Token 刷新、密码找回、资料编辑、头像上传 |
-| 实名认证 | 学生证/身份证上传提交、身份核验、管理员审核 |
-| 物品交易 | 发布闲置（标题/描述/价格/成色/分类/标签/多图）、浏览、搜索、收藏 |
-| 订单管理 | 下单、支付确认、发货、收货、取消、退款，完整状态机流转 |
-| 评价系统 | 交易完成互评、评分管理 |
-| 即时通讯 | WebSocket (STOMP) 实时聊天、消息已读状态 |
-| 通知中心 | 系统通知、订单变更推送、未读计数、批量已读、邮件通知 |
-| 纠纷处理 | 订单纠纷发起、买卖双方留言、管理员裁决 |
-| 分类反馈 | 用户提交分类建议或举报，辅助完善分类体系 |
-| 碳减排追踪 | 记录闲置交易的环保贡献，统计减碳量数据 |
+## 技术栈与环境
 
-### 管理端
+| 组件 | 项目要求 | 用途 |
+| --- | --- | --- |
+| JDK | 17 或更高版本 | Spring Boot 后端 |
+| Maven | 3.8 或更高版本 | 后端依赖和构建 |
+| Node.js | 20 或更高版本 | Vue 前端和测试工具 |
+| npm | 随 Node.js 安装 | 前端依赖管理 |
+| MySQL | 8.0 或更高版本 | 关系型数据库 |
+| Redis | 7 或更高版本 | 缓存、限流等 |
+| Git | 可用版本 | 拉取和管理项目 |
 
-| 模块 | 功能 |
-|------|------|
-| 控制台 | 运营数据概览（用户/物品/订单/交易额）、今日新增指标 |
-| 用户管理 | 用户列表、状态管理（启用/禁用）、角色分配、搜索筛选 |
-| 物品管理 | 物品审核（上架/下架/驳回）、违规处理 |
-| 订单管理 | 订单查询、状态流转跟踪、退款审核 |
-| 分类管理 | 分类树增删改查、排序、反馈处理 |
-| 认证审核 | 实名认证申请列表、资料审核（通过/驳回） |
-| 统计分析 | ECharts 可视化看板、交易趋势图表、订单分布 |
-| 纠纷管理 | 纠纷列表、详情查看、管理员回复 |
-| 操作日志 | 管理员操作追踪、日志分析与可视化 |
-| 系统监控 | 运行状态、健康检查、Prometheus 指标导出 |
+在 PowerShell 中检查基础工具版本：
 
----
-
-## 系统架构
-
-```
-                          ┌──────────────┐
-                          │   浏览器 / PWA  │
-                          └──────┬───────┘
-                                 │  HTTPS
-                          ┌──────▼───────┐
-   ┌──────────────────────│ Nginx (80)  │──────────────────────┐
-   │  静态资源 + API 反向代理  └──────┬───────┘                      │
-   │                                │                              │
-┌──▼──────┐                  ┌──────▼───────┐              ┌──────▼──────┐
-│ Vue 3   │                  │ Spring Boot  │              │   Redis 7   │
-│ Vite 8  │                  │   API:7000   │◄─────────────│   :6379     │
-│ + Pinia │                  │ JWT + WS     │  缓存/限流/    │  AOF 持久化  │
-│ + PWA   │                  └──────┬───────┘  Session/黑名单 └─────────────┘
-└─────────┘                        │
-                                   │ JDBC
-                            ┌──────▼───────┐
-                            │  MySQL 8.0   │
-                            │   :3306      │
-                            │  + Flyway    │
-                            └──────────────┘
+```powershell
+java -version
+mvn -version
+node --version
+npm --version
+git --version
 ```
 
-### 关键设计决策
+后端以 JDK 17 为目标编译。Windows 上如果系统装有多个 JDK，请确认 Maven 使用的是 JDK 17。检查数据库服务和本机端口：
 
-| 决策 | 说明 |
-|------|------|
-| 前后端分离 | 前端 Nginx 静态服务 + 反向代理 `/api` 到后端，开发时 Vite proxy |
-| JWT 无状态认证 | Access Token + Refresh Token 双令牌，Redis 黑名单支持主动失效 |
-| DDD 模块化 | 12 个业务模块各自包含 controller/service/repository/entity/dto |
-| 读写分离服务 | 复杂模块分离 CommandService（写）和 QueryService（读） |
-| 乐观锁 | Item 表 `version` 字段防并发覆盖 |
-| 幂等设计 | 订单创建等关键写接口使用 `@Idempotent` 注解 + Redis 去重 |
-
----
-
-## 项目结构
-
-```
-Idle_items_school/
-├── .github/workflows/                   # CI/CD 工作流 (4 个)
-│   ├── backend-tests.yml                 #   后端单测 + 集成测试
-│   ├── test.yml                          #   前端单测 + E2E 测试
-│   ├── ci-cd.yml                         #   构建 + Docker 镜像推送
-│   └── qodana_code_quality.yml           #   JetBrains Qodana 代码质量
-├── backend/                              # Spring Boot 后端
-│   ├── src/main/java/com/idleitems/school/
-│   │   ├── config/                       #   SecurityConfig, RedisConfig,
-│   │   │                                 #   WebSocketConfig, CorsConfig
-│   │   ├── common/                       #   公共层 (BusinessException, Result,
-│   │   │                                 #   @Idempotent, @RequireRole, @Timeout, AOP)
-│   │   ├── module/                       #   12 个业务模块
-│   │   │   ├── admin/                    #     管理后台 (9 Controllers, 4 Services)
-│   │   │   ├── auth/                     #     认证授权 (注册/登录/JWT/密码重置)
-│   │   │   ├── user/                     #     用户中心 (资料/卖家主页/实名认证)
-│   │   │   ├── item/                     #     物品核心 (CRUD/搜索/推荐/收藏/浏览量)
-│   │   │   ├── category/                 #     分类管理 (树结构/变更日志/反馈)
-│   │   │   ├── order/                    #     订单流程 (状态机/退款/超时/评价)
-│   │   │   ├── chat/                     #     实时聊天 (WebSocket STOMP)
-│   │   │   ├── notification/             #     消息通知 (站内/邮件)
-│   │   │   ├── dispute/                  #     纠纷仲裁
-│   │   │   ├── file/                     #     文件服务 (分片上传/图片处理)
-│   │   │   ├── carbon/                   #     碳减排追踪
-│   │   │   └── system/                   #     系统管理 (配置/字典)
-│   │   ├── security/                     #   JwtUtil, RateLimitFilter, XssFilter,
-│   │   │                                 #   JwtAuthenticationFilter
-│   │   └── util/                         #   CookieUtil, FileValidationService,
-│   │                                     #   DataEncryptionUtil, DataMaskUtil
-│   ├── src/main/resources/
-│   │   ├── application.yml               #   主配置 (端口, profile)
-│   │   ├── application-common.yml        #   公共配置 (JPA, Flyway, 限流, WS)
-│   │   ├── application-dev.yml           #   开发环境 (debug, swagger on)
-│   │   ├── application-staging.yml       #   预发布环境
-│   │   ├── application-prod.yml          #   生产环境 (swagger off, HikariCP 10-50)
-│   │   ├── application-test.yml          #   测试环境 (H2 + MySQL)
-│   │   └── db/migration/                 #   Flyway 迁移脚本 (V1.0.1 ~ V1.0.10)
-│   ├── src/test/                         # 50+ 测试类 (915 个用例)
-│   ├── Dockerfile.separate               # 独立 Docker 构建
-│   └── pom.xml
-├── frontend/                             # Vue 3 + TypeScript 前端
-│   ├── src/
-│   │   ├── api/                          #   16 个 API 服务 + Axios 封装 + 路径常量
-│   │   ├── components/                   #   16 个组件 (Header/Footer/卡片/侧栏/上传等)
-│   │   ├── composables/                  #   useDarkMode, useThemeColor
-│   │   ├── config/                       #   导航配置
-│   │   ├── locale/                       #   国际化 (zh-CN / en)
-│   │   ├── plugins/                      #   Element Plus 全局配置
-│   │   ├── router/                       #   路由 + 鉴权守卫
-│   │   ├── store/                        #   Pinia 状态管理 (6 个 store)
-│   │   ├── types/                        #   TypeScript 类型定义
-│   │   ├── utils/                        #   工具函数 (错误处理/网络/存储/上传/WebSocket)
-│   │   └── views/                        #   34 个页面 (12 公共 + 12 管理后台 + 11 用户中心)
-│   ├── tests/                            #   Vitest 单测 + Playwright E2E
-│   ├── Dockerfile.separate               #   Nginx 静态服务
-│   └── package.json
-├── scripts/
-│   └── run-tests.sh                      # 统一测试入口
-├── docker-compose.yml                    # Redis + Backend + Frontend 编排
-├── docker-compose.override.yml.example   # 本地覆盖配置模板
-└── qodana.yaml                           # Qodana 代码质量规则
+```powershell
+Get-Service MySQL80
+Test-NetConnection 127.0.0.1 -Port 3306
+Test-NetConnection 127.0.0.1 -Port 6380
 ```
 
----
+> 安装 Redis 的方式会随操作系统而异。启动 Redis 后，确保应用配置使用正确的主机、端口和密码。
 
-## 快速开始
+## 本地开发
 
-### 环境要求
+### 1. 下载项目
 
-| 依赖 | 最低版本 |
-|------|---------|
-| JDK | 17+ |
-| Node.js | 20+ |
-| MySQL | 8.0+ |
-| Redis | 7+ |
-| Maven | 3.8+ |
-
-### Docker 一键部署
-
-```bash
-# 克隆项目
-git clone https://github.com/2790849976/Idle_items_school.git
-cd Idle_items_school
-
-# 配置密钥
-cp docker-compose.override.yml.example docker-compose.override.yml
-# 编辑 docker-compose.override.yml，设置 DB_PASSWORD, JWT_SECRET 等
-
-# 启动所有服务
-docker-compose up -d
+```powershell
+git clone https://github.com/ZheJing0685/Idle_items_school.git
+Set-Location Idle_items_school
 ```
 
-服务地址：
+如果电脑上已经有项目目录，请进入已有目录，不必重新克隆。
 
-| 服务 | 地址 |
-|------|------|
-| 前端页面 | http://localhost:5173 |
-| 后端 API | http://localhost:7000 |
-| API 文档 | http://localhost:7000/doc.html |
-| 健康检查 | http://localhost:7000/actuator/health |
-| Prometheus | http://localhost:7000/actuator/prometheus |
+### 2. 准备 MySQL 数据库
 
-### 本地开发
+启动 MySQL 8，并创建一个名为 `idle_items_school` 的空数据库。可以使用 MySQL Workbench，也可以在 MySQL 命令行中执行：
 
-```bash
-# 终端 1：启动后端
-cd backend
-mvn clean install
-mvn spring-boot:run -Dspring-boot.run.profiles=dev
+```sql
+CREATE DATABASE idle_items_school
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_0900_ai_ci;
+```
 
-# 终端 2：启动前端
-cd frontend
-npm install
+让应用使用有该数据库访问权限的 MySQL 用户。将下方的 `<自行设置的数据库密码>` 换成实际密码，并通过 MySQL 管理员账号执行以下命令：
+
+```sql
+CREATE USER 'idle_items_dev'@'localhost'
+  IDENTIFIED BY '<自行设置的数据库密码>';
+CREATE USER 'idle_items_dev'@'127.0.0.1'
+  IDENTIFIED BY '<自行设置的数据库密码>';
+GRANT ALL PRIVILEGES ON idle_items_school.*
+  TO 'idle_items_dev'@'localhost';
+GRANT ALL PRIVILEGES ON idle_items_school.*
+  TO 'idle_items_dev'@'127.0.0.1';
+```
+
+如果已有同名用户，请检查现有账号和权限，不要重复创建或直接重设其他项目正在使用的账号。
+
+项目根目录的 `sql/idle_items_school.sql` 含有完整表结构和演示数据。这个文件会删除并重建同名表，也会导入记录，**只在确认 `idle_items_school` 是新建且可以填入演示数据的空库时导入**。不要对已有业务数据库执行。若数据库通过项目 Flyway 迁移脚本初始化，则让应用启动时执行迁移，避免把 SQL 转储和迁移重复应用到同一数据库。
+
+### 3. 准备本机环境变量
+
+在项目根目录创建未纳入 Git 的 `.env`。可先复制示例：
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
+
+将占位值替换为实际配置：
+
+```dotenv
+SPRING_PROFILES_ACTIVE=dev,local
+
+DB_USERNAME=idle_items_dev
+DB_PASSWORD=填写上面设置的数据库密码
+
+REDIS_HOST=127.0.0.1
+REDIS_PORT=6380
+REDIS_PASSWORD=填写本机Redis密码
+
+JWT_SECRET=填写Base64编码的至少32字节随机密钥
+ENCRYPTION_SECRET_KEY=填写Base64编码的随机密钥
+```
+
+`JWT_SECRET` 在 Base64 解码后必须至少有 32 字节。可以在 PowerShell 本地生成随机密钥：
+
+```powershell
+[Convert]::ToBase64String(
+  [Security.Cryptography.RandomNumberGenerator]::GetBytes(32)
+)
+```
+
+将生成结果直接粘贴到 `JWT_SECRET=` 后。对 `ENCRYPTION_SECRET_KEY` 也可以单独生成一个随机值。不要将密钥、数据库密码或真实用户数据提交到 Git 或粘贴到公开渠道。邮件找回密码功能需要时，再按实际 SMTP 服务填写 `MAIL_HOST`、`MAIL_PORT`、`MAIL_USERNAME`、`MAIL_PASSWORD` 和 `MAIL_FROM`。
+
+开发配置从 `idle-items-school-backend/school-web/src/main/resources/application-dev.yml` 读取 MySQL 连接地址。确认 MySQL 正在 `127.0.0.1:3306` 监听，且 `.env` 中的账号有权访问目标数据库。Redis 开发端口默认为 `6380`。
+
+### 4. 启动后端
+
+在一个 PowerShell 窗口运行：
+
+```powershell
+Set-Location idle-items-school-backend
+mvn package -DskipTests
+java -jar school-web/target/school-web-1.0.0.jar
+```
+
+后端默认监听 `http://localhost:7000`。Flyway 会在应用启动时执行尚未应用的数据库迁移。首次启动可能需要 Maven 下载依赖。
+
+### 5. 启动前端
+
+在另一个 PowerShell 窗口运行：
+
+```powershell
+Set-Location idle-items-school-frontend
+npm ci
 npm run dev
 ```
 
-前端默认运行在 `http://localhost:5173`，Vite 开发服务器自动代理 `/api` 请求到后端 `localhost:7000`。
+浏览器打开 `http://localhost:5173`。Vite 开发服务器将 `/api` 和上传资源请求代理到 `http://localhost:7000`。
 
-### 测试账号
+### 6. 常用地址
 
-| 角色 | 用户名 | 密码 |
-|------|--------|------|
-| 管理员 | `admin` | `admin123` |
-| 学生 | `student` | `student123` |
+| 页面或服务 | 本地地址 |
+| --- | --- |
+| 前端开发页面 | [http://localhost:5173](http://localhost:5173) |
+| 后端 API | [http://localhost:7000](http://localhost:7000) |
+| Knife4j 接口文档 | [http://localhost:7000/doc.html](http://localhost:7000/doc.html) |
+| Spring Boot 健康检查 | [http://localhost:7000/actuator/health](http://localhost:7000/actuator/health) |
 
----
+本地接口文档由开发依赖提供。部署环境是否公开接口文档和健康检查端点，取决于对应 profile 的配置与安全规则。
 
-## 配置参考
+## 配置说明
 
-### 环境变量
+后端通过 Spring profile 加载配置。主要文件位于 `idle-items-school-backend/school-web/src/main/resources`。
 
-| 变量 | 说明 | 默认值 |
-|------|------|--------|
-| `SPRING_PROFILES_ACTIVE` | 激活的配置环境 | `dev` |
-| `DB_URL` | MySQL 连接地址 | `jdbc:mysql://localhost:3306/idle_items_school?...` |
-| `DB_USERNAME` | 数据库用户名 | — |
-| `DB_PASSWORD` | 数据库密码 | — |
-| `REDIS_HOST` | Redis 主机地址 | `localhost` |
-| `REDIS_PORT` | Redis 端口 | `6380` (dev) / `6379` (prod) |
-| `REDIS_PASSWORD` | Redis 密码 | — |
-| `JWT_SECRET` | JWT 签名密钥 | — (必填，需 Base64 编码的 256-bit 密钥) |
-| `JWT_EXPIRATION` | Access Token 过期时间 (ms) | `3600000` (1h) |
-| `JWT_REFRESH_EXPIRATION` | Refresh Token 过期时间 (ms) | `604800000` (7d) |
-| `ENCRYPTION_SECRET_KEY` | AES 加密密钥 | — |
-| `CORS_ALLOWED_ORIGINS` | 允许的跨域来源 | `http://localhost:5173,...` |
-| `FILE_UPLOAD_PATH` | 文件上传目录 | `./uploads/` (dev) / `/var/data/uploads/` (prod) |
+| 文件 | 用途 |
+| --- | --- |
+| `application.yml` | 应用通用设置和默认 profile |
+| `application-common.yml` | 各环境共享的 JPA、Flyway、监控和限流设置 |
+| `application-dev.yml` | 本机开发数据库、Redis、日志和接口文档配置 |
+| `application-local.yml` | 本机开发的可选设置 |
+| `application-staging.yml` | 预发布环境设置 |
+| `application-prod.yml` | 生产环境设置 |
 
-### 限流参数
+本机开发通常使用 `SPRING_PROFILES_ACTIVE=dev,local`。启动失败时先检查启动日志列出的 profile、数据库连接和 Flyway 迁移结果。
 
-| 参数 | 默认值 |
-|------|--------|
-| 通用接口 | 60 次 / 60 秒 |
-| 登录接口 | 5 次 / 60 秒 |
-| 认证接口 | 20 次 / 60 秒 |
+API 按客户端 IP 分别统计普通接口、登录接口和其他认证接口的请求量，默认使用 60 秒的固定窗口。普通接口共享每 IP 每分钟 600 次额度；`/api/auth/login` 为 10 次；其他 `/api/auth/` 接口共享 60 次。CORS `OPTIONS` 预检不计入额度，超过上限返回 HTTP 429。
 
-### 登录安全
+可通过 `RATE_LIMIT_DEFAULT_LIMIT`、`RATE_LIMIT_LOGIN_LIMIT`、`RATE_LIMIT_AUTH_LIMIT` 覆盖对应上限；`RATE_LIMIT_DEFAULT_WINDOW` 和 `RATE_LIMIT_LOGIN_WINDOW` 设置窗口秒数，其他认证接口使用普通接口的窗口。修改配置或环境变量后需要重启后端。
 
-| 参数 | 默认值 |
-|------|--------|
-| 最大失败次数 | 5 次 |
-| 锁定时间 | 15 分钟 |
-| 失败计数过期 | 30 分钟 |
-| 验证码长度 | 8 位 |
-| 验证码过期 | 5 分钟 |
-| 每小时最大发送 | 3 次 |
+如需使用 Compose，先核对 [docker-compose.yml](docker-compose.yml) 和环境变量模板。当前 Compose 文件定义 Redis、后端和前端，**没有定义 MySQL 服务**，不能单独在全新电脑上创建完整数据库环境。Compose 网络中的服务地址也与本机运行后端时使用的 `127.0.0.1` 不同。完成数据库服务、profile、连接变量和密码配置核对之后再启动容器。
 
----
+## API 与项目结构
 
-## API 概览
+后端接口通常位于 `/api`，使用 JWT 的接口按请求认证配置校验令牌。接口定义以控制器和 Spring Security 配置为准。开发环境启动成功后，可以通过 Knife4j 查看实际接口与请求参数。
 
-所有 API 前缀为 `/api`，认证接口通过请求头 `Authorization: Bearer <token>` 传递令牌。
-
-| 模块 | 路径 | 认证 | 主要端点 |
-|------|------|------|----------|
-| 认证 | `/api/auth` | 公开/认证 | `POST /login` `POST /register` `POST /refresh` `POST /change-password` `POST /forgot-password` `POST /reset-password` `POST /logout` `GET /me` |
-| 用户 | `/api/user` | 认证 | `GET /profile` `PUT /profile` `GET /stats` `GET /{id}/profile` `GET /{id}/items` `GET /{id}/reviews` |
-| 实名认证 | `/api/verification` | 认证 | `POST /upload` `POST /submit` `GET /status` |
-| 物品 | `/api/items` | 认证* | `GET /` `POST /` `GET /{id}` `PUT /{id}` `GET /search` `GET /hot` `GET /recommended` `GET /{id}/related` `POST /{id}/off-shelf` |
-| 收藏 | `/api/favorites` | 认证 | `GET /` `POST /` `DELETE /{itemId}` |
-| 订单 | `/api/orders` | 认证 | `GET /` `POST /` `GET /{id}` `POST /{id}/pay` `POST /{id}/ship` `POST /{id}/confirm-receive` `POST /{id}/cancel` `POST /{id}/refund` |
-| 评价 | `/api/reviews` | 认证 | `POST /` `GET /item/{itemId}` `GET /user` |
-| 聊天 | `/api/chats` | 认证 | WebSocket (STOMP) + REST 会话/消息 |
-| 通知 | `/api/notifications` | 认证 | `GET /` `GET /unread-count` `POST /{id}/read` `POST /read-all` `DELETE /{id}` |
-| 纠纷 | `/api/disputes` | 认证 | `POST /` `GET /` `GET /{id}` `POST /{id}/reply` `GET /stats` |
-| 分类 | `/api/categories` | 公开/认证 | `GET /` `GET /tree` `GET /suggest` `GET /{id}/breadcrumb` `POST /feedback` |
-| 碳减排 | `/api/carbon` | 认证 | `GET /stats` |
-| 文件上传 | `/api/upload` | 认证 | `POST /` (通用图片) `POST /chat-media` (聊天媒体) |
-| 分片上传 | `/api/items/upload/chunk` | 认证 | `POST /chunk` `GET /check` `POST /complete` |
-| 字典 | `/api/dicts` | 认证 | `GET /all` `GET /{typeCode}` `GET /label` `GET /{typeCode}/options` |
-| 配置 | `/api/configs` | 管理员 | `GET /` `GET /{key}` `GET /group/{group}` `POST /` |
-| 首页 | `/api/home` | 公开 | `GET /stats` |
-| 管理后台 | `/api/admin` | 管理员 | `GET /dashboard` `GET /users` `POST /users` `PUT /users/{id}` `DELETE /users/{id}` `GET /items` `GET /orders` `GET /categories` `GET /statistics` `GET /logs` `GET /disputes` `POST /disputes/{id}/handle` `GET /verifications` `GET /monitor` |
-
-> \* 物品列表和搜索为公开端点，CRUD 需认证
-
-启动后端后访问 `http://localhost:7000/doc.html` 可查看 Knife4j 生成的完整接口文档。
-
----
-
-## 安全机制
-
-### 多层防护
-
-| 层级 | 机制 | 实现 |
-|------|------|------|
-| 传输层 | CSRF 禁用 + CORS 白名单 | SecurityConfig |
-| 认证层 | JWT + Refresh Token 双令牌 | JwtUtil + JwtAuthenticationFilter + TokenRefreshAuthFilter |
-| 鉴权层 | 方法级 `@RequireRole` + AOP | PermissionAspect |
-| 输入层 | XSS 过滤 (参数/Cookie/Header) | XssFilter + OWASP Java Encoder |
-| 速率层 | Redis Lua 滑动窗口限流 | RateLimitFilter |
-| 应用层 | 幂等防重 `@Idempotent` | IdempotentAspect + Redis |
-| 数据层 | BCrypt 密码哈希 + AES 敏感加密 | PasswordEncoder + DataEncryptionUtil |
-| 展示层 | 手机号/身份证自动脱敏 | DataMaskUtil |
-| 存储层 | Token 黑名单 (Redis) | JwtTokenBlacklistService |
-| 文件层 | 类型白名单 + 大小限制 + 路径穿越防护 | FileValidationService |
-
-### 角色矩阵
-
-| 端点类别 | 访客 | 学生 | 管理员 |
-|----------|:--:|:--:|:-----:|
-| 商品浏览/搜索 | Y | Y | Y |
-| 分类/首页 | Y | Y | Y |
-| 用户注册/登录 | Y | — | — |
-| 物品发布/修改 | — | Y | Y |
-| 下单/支付/收货 | — | Y | Y |
-| 聊天/收藏/评价 | — | Y | Y |
-| 纠纷发起/回复 | — | Y | Y |
-| 实名认证 | — | Y | — |
-| 管理后台 | — | — | Y |
-| 系统监控 | — | — | Y |
-
----
-
-## 数据库设计
-
-### 核心表关系
-
-```
-users ──────┬─── items ──────── item_images, item_tags
-            ├─── favorites
-            ├─── orders ──────── reviews, disputes, carbon_records
-            ├─── chats ───────── chat_messages
-            ├─── notifications
-            ├─── verification_records
-            └─── admin_logs
-
-categories ───── category_change_logs, category_feedbacks
-
-system_config, dict_types ──── dict_items
+```text
+Idle_items_school/
+├── idle-items-school-backend/
+│   ├── pom.xml                    # Maven 聚合父工程
+│   ├── school-common/             # 通用异常、返回体、常量及组件
+│   ├── school-entity/             # JPA Entity、DTO、枚举和数据模型
+│   ├── school-mapper/             # Spring Data JPA Repository
+│   ├── school-service/            # 业务服务、事务、任务及业务切面
+│   └── school-web/                # Controller、启动类、配置和唯一可执行 JAR
+├── idle-items-school-frontend/
+│   ├── src/                 # Vue 页面、组件、状态管理和 API
+│   ├── tests/               # 单元测试和端到端测试
+│   └── package.json
+├── sql/                     # 数据库转储和演示数据
+├── scripts/                 # 开发与测试辅助脚本
+├── docker-compose.yml
+└── README.md
 ```
 
-### DDL 管理
+[后端多模块迁移说明](docs/backend-multimodule-migration.md)包含完整目录、POM 和验证步骤。后端采用 Maven 模块分层，业务包仍采用 `controller`、`service`、`repository`、`entity` 和 `dto` 分包。MySQL 表结构演进由 Flyway 迁移脚本维护。
 
-采用 Flyway 管理所有表结构变更，迁移脚本位于 `backend/src/main/resources/db/migration/`：
+## 测试与质量检查
 
-| 版本 | 变更内容 |
-|------|---------|
-| V1.0.1 | `chats` 表新增 `last_message` 列 |
-| V1.0.2 | 新增 10 个复合索引优化查询性能 |
-| V1.0.3 | 移除低效索引 + `items` 全文索引 |
-| V1.0.4 | 标记废弃字段 |
-| V1.0.5 | `items` 表新增 `version` 乐观锁 |
-| V1.0.6 | `categories` 表新增 `carbon_saving_kg` |
-| V1.0.7 | 新建 `carbon_records` 碳减排记录表 |
-| V1.0.8 | `verification_records` 字段扩展至 512 字符 |
-| V1.0.9 | 修复 NOT NULL 约束 |
-| V1.0.10 | `users` 表新增 `department`/`major`/`grade` |
+### 后端
 
-### 乐观锁并发控制
+在项目根目录执行：
 
-`items` 表使用 `version` 字段 + JPA `@Version` 注解，防止库存类数据的并发覆盖问题。
+```powershell
+Set-Location idle-items-school-backend
 
----
-
-## 测试
-
-### 后端测试
-
-```bash
-cd backend
-
-# 全部测试 (915 个用例)
+# 运行单元及集成测试
 mvn test
 
-# 单元测试
-mvn test -Dtest="!*IntegrationTest"
+# 运行单元测试
+mvn test '-Dtest=!*IntegrationTest' '-Dsurefire.failIfNoSpecifiedTests=false'
 
-# 集成测试 (需要 MySQL + Redis)
-mvn test -Dtest="*IntegrationTest"
-
-# 生成覆盖率报告
-mvn test jacoco:report
+# 测试通过后校验整体 JaCoCo 覆盖率
+mvn verify
 ```
 
-### 前端测试
+集成测试使用 H2 和 TestRedisConfig 提供的 Redis 测试替身。详见[测试配置](idle-items-school-backend/school-web/src/test/resources/application-test.yml)和[商品集成测试所需的分类数据](docs/backend-multimodule-migration.md#verification)。
 
-```bash
-cd frontend
+### 前端
 
-# 单元测试 (Vitest)
+```powershell
+Set-Location idle-items-school-frontend
+
+# 执行单元测试
 npm run test:unit
 
-# 单元测试 + 覆盖率
-npm run test:coverage
-
-# E2E 测试 (Playwright)
+# 执行端到端测试
 npm run test:e2e
 
-# 全部测试
-npm run test:all
-
-# 代码质量
-npm run lint
+# 类型检查及 lint
 npm run typecheck
+npm run lint
+
+# 构建生产静态文件
+npm run build
 ```
 
-### 覆盖率目标
+## 常见问题
 
-| 模块 | Line | Branch |
-|------|------|--------|
-| 后端 Service | >= 80% | >= 60% |
-| 后端 Controller | >= 90% | — |
-| 前端 Store / Utils | >= 80% | — |
-| 前端组件 | >= 70% | — |
-| 集成测试 | 核心 API 100% | — |
+**后端提示无法连接 MySQL**
 
----
+确认 `MySQL80` 服务正在运行、3306 端口可用，并核对 `.env` 的 `DB_USERNAME`、`DB_PASSWORD` 与数据库用户授权。可从项目根目录执行：
 
-## 开发规范
-
-### 命名约定
-
-| 层级 | 后端 (Java) | 前端 (TS/Vue) | 数据库 |
-|------|------------|--------------|--------|
-| 类/文件 | PascalCase | PascalCase | — |
-| 方法/变量 | camelCase | camelCase | — |
-| 表/字段 | — | — | snake_case |
-| 常量 | UPPER_SNAKE | UPPER_SNAKE | — |
-| 目录 | lowercase | lowercase | — |
-
-### 提交规范
-
-遵循 [Conventional Commits](https://www.conventionalcommits.org/)：
-
-```
-feat: 新增分片上传功能
-fix: 修复订单超时未自动取消的问题
-docs: 更新 API 文档
-refactor: 提取订单状态机到独立服务
-test: 补充评价模块单元测试
-chore: 升级 Spring Boot 至 3.5.14
+```powershell
+Get-Service MySQL80
+Test-NetConnection 127.0.0.1 -Port 3306
 ```
 
-### 代码质量
+**Redis 连接失败**
 
-| 工具 | 范围 | 规则 |
-|------|------|------|
-| ESLint | 前端 | `@typescript-eslint` 推荐规则 |
-| Prettier | 前端 | 统一格式化 |
-| Qodana | 全栈 | JetBrains 代码质量扫描 (PR + Push) |
-| JaCoCo | 后端 | 覆盖率阈值检查 |
+确认 Redis 服务正在运行且监听开发配置的端口。核对 `REDIS_HOST`、`REDIS_PORT` 和 `REDIS_PASSWORD\)。忘记密码时，应先核对 Redis 实际启动配置，再更新本机配置，不要在公开聊天中发送密码。
 
-### 数据库迁移规范
+**Flyway 校验失败**
 
-- 所有 DDL 变更通过 Flyway 迁移脚本管理
-- 命名规则：`V<major>.<minor>.<patch>__<description>.sql`
-- 禁止直接修改数据库表结构
-- 禁止 `V` 版本号重复
+先查看启动日志和数据库 `flyway_schema_history`。确认迁移文件与此数据库记录的版本、checksum 相符，再决定如何修复。不要直接修改已在其他环境应用过的旧迁移，也不要对已有数据库导入含 `DROP TABLE` 的转储。
 
----
+**打开前端但 API 请求失败**
 
-## CI/CD
+先确认后端 `7000\) 端口已监听、后端启动日志无迁移错误，再检查浏览器开发者工具的 Network 面板和 Vite 控制台输出。
 
-| 工作流 | 触发条件 | 任务 |
-|--------|---------|------|
-| `backend-tests.yml` | Push/PR 到 main/develop (backend 变更) | 单元测试 (H2) + 集成测试 (MySQL+Redis) + JaCoCo 覆盖率 |
-| `test.yml` | Push/PR 到 main/develop (frontend 变更) | 前端单元测试 (Vitest) + E2E 测试 (Playwright) |
-| `ci-cd.yml` | 上述工作流完成后 | 构建前后端 → 推送 Docker 镜像到 GHCR (仅 main 分支) |
-| `qodana_code_quality.yml` | Push (main) / PR / 手动触发 | JetBrains Qodana 代码质量扫描 + SARIF 输出 |
+## CI 与部署
 
----
+仓库在 `.github/workflows/` 中维护后端测试、前端测试和构建工作流。GitHub Actions 及 Docker 的部署需要各自的环境密钥、数据库和 Redis 服务，并应确认运行 profile 使用的地址能从部署容器访问。
 
-## 路线图
-
-### 已完成 (24 项)
-
-- [x] JWT 注册/登录/Token 刷新/密码找回
-- [x] 闲置物品完整 CRUD + 多图上传 + 分片大文件上传
-- [x] 分类树结构 + 用户反馈
-- [x] 收藏系统
-- [x] 订单全生命周期状态机（支付/发货/收货/取消/退款）
-- [x] 交易评价系统
-- [x] WebSocket 实时聊天 (STOMP)
-- [x] 实名认证（提交 + 审核）
-- [x] 通知系统（站内 + 邮件 + WebSocket 推送）
-- [x] 纠纷处理流程
-- [x] 管理后台（控制台/用户/物品/订单/分类/认证/日志/纠纷/统计/监控）
-- [x] 图片处理（缩放/水印/压缩）
-- [x] 系统配置 + 数据字典
-- [x] XSS 过滤 + 接口限流 + 数据加密 + 脱敏
-- [x] 权限注解 AOP + 角色分级
-- [x] 定时任务（订单超时/自动确认收货/收藏计数同步）
-- [x] 碳减排追踪模块
-- [x] 缓存服务 (Redis)
-- [x] Docker 容器化部署
-- [x] CI/CD (GitHub Actions)
-- [x] 暗色模式（响应式 + 持久化）
-- [x] 国际化（中/英）
-- [x] 前端错误边界 + 全局错误处理
-- [x] Qodana 代码质量分析
-
-### 计划中
-
-- [ ] AI 图像识别（自动分类/估值）
-- [ ] 移动端适配 / 微信小程序
-- [ ] 校园合作接入
-- [ ] 物品推荐算法
-- [ ] 支付网关对接
-
----
+运行 Docker 部署前，应逐项核实 Compose 是否配置了实际运行所需的 MySQL、持久化数据卷、生产 profile 及全部必填密钥。仓库现有 Compose 文件不提供 MySQL 服务，克隆后不要假设 `docker compose up` 会自动建好数据库。
 
 ## 许可证
 
-[MIT License](LICENSE)
+本项目根据 [MIT License](LICENSE) 授权。

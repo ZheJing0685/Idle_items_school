@@ -35,7 +35,7 @@ show_help() {
 # 运行前端单元测试
 run_frontend_unit() {
     echo -e "${BLUE}运行前端单元测试...${NC}"
-    cd frontend
+    cd idle-items-school-frontend
     npm run test:unit
     cd ..
     echo -e "${GREEN}前端单元测试完成${NC}"
@@ -44,7 +44,7 @@ run_frontend_unit() {
 # 运行前端E2E测试
 run_frontend_e2e() {
     echo -e "${BLUE}运行前端E2E测试...${NC}"
-    cd frontend
+    cd idle-items-school-frontend
     npm run test:e2e
     cd ..
     echo -e "${GREEN}前端E2E测试完成${NC}"
@@ -53,7 +53,7 @@ run_frontend_e2e() {
 # 运行前端测试（带覆盖率）
 run_frontend_coverage() {
     echo -e "${BLUE}运行前端测试（带覆盖率）...${NC}"
-    cd frontend
+    cd idle-items-school-frontend
     npm run test:coverage
     cd ..
     echo -e "${GREEN}前端测试完成，覆盖率报告已生成${NC}"
@@ -62,8 +62,8 @@ run_frontend_coverage() {
 # 运行后端单元测试
 run_backend_unit() {
     echo -e "${BLUE}运行后端单元测试...${NC}"
-    cd backend
-    mvn test -Dtest="!*IntegrationTest"
+    cd idle-items-school-backend
+    mvn test -Dtest="!*IntegrationTest" -Dsurefire.failIfNoSpecifiedTests=false
     cd ..
     echo -e "${GREEN}后端单元测试完成${NC}"
 }
@@ -71,8 +71,8 @@ run_backend_unit() {
 # 运行后端集成测试
 run_backend_integration() {
     echo -e "${BLUE}运行后端集成测试...${NC}"
-    cd backend
-    mvn test -Dtest="*IntegrationTest"
+    cd idle-items-school-backend
+    mvn test -Dtest="*IntegrationTest" -Dsurefire.failIfNoSpecifiedTests=false
     cd ..
     echo -e "${GREEN}后端集成测试完成${NC}"
 }
@@ -80,8 +80,8 @@ run_backend_integration() {
 # 运行后端测试（带覆盖率）
 run_backend_coverage() {
     echo -e "${BLUE}运行后端测试（带覆盖率）...${NC}"
-    cd backend
-    mvn test jacoco:report
+    cd idle-items-school-backend
+    mvn test
     cd ..
     echo -e "${GREEN}后端测试完成，覆盖率报告已生成${NC}"
 }
@@ -89,7 +89,7 @@ run_backend_coverage() {
 # 运行所有前端测试
 run_frontend_all() {
     echo -e "${BLUE}运行所有前端测试...${NC}"
-    cd frontend
+    cd idle-items-school-frontend
     npm run test:all
     cd ..
     echo -e "${GREEN}所有前端测试完成${NC}"
@@ -98,7 +98,7 @@ run_frontend_all() {
 # 运行所有后端测试
 run_backend_all() {
     echo -e "${BLUE}运行所有后端测试...${NC}"
-    cd backend
+    cd idle-items-school-backend
     mvn test
     cd ..
     echo -e "${GREEN}所有后端测试完成${NC}"
@@ -166,8 +166,8 @@ run_coverage() {
     echo ""
     
     echo -e "${GREEN}所有测试完成，覆盖率报告已生成${NC}"
-    echo -e "${BLUE}前端覆盖率报告: frontend/coverage/index.html${NC}"
-    echo -e "${BLUE}后端覆盖率报告: backend/target/site/jacoco/index.html${NC}"
+    echo -e "${BLUE}前端覆盖率报告: idle-items-school-frontend/coverage/index.html${NC}"
+    echo -e "${BLUE}后端覆盖率报告: idle-items-school-backend/school-*/target/site/jacoco/index.html${NC}"
 }
 
 # 主函数

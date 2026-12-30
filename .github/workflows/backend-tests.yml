@@ -4,13 +4,13 @@ on:
   push:
     branches: [main, develop]
     paths:
-      - 'backend/**'
+      - 'idle-items-school-backend/**'
       - '.github/workflows/backend-tests.yml'
       - '.github/workflows/test.yml'
   pull_request:
     branches: [main, develop]
     paths:
-      - 'backend/**'
+      - 'idle-items-school-backend/**'
       - '.github/workflows/backend-tests.yml'
       - '.github/workflows/test.yml'
 
@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: backend
+        working-directory: idle-items-school-backend
     steps:
       - uses: actions/checkout@v4
       
@@ -32,20 +32,17 @@ jobs:
           cache: maven
       
       - name: Run unit tests
-        run: mvn test -Dtest="!*IntegrationTest"
+        run: mvn test -Dtest="!*IntegrationTest" -Dsurefire.failIfNoSpecifiedTests=false
         env:
           SPRING_DATASOURCE_URL: jdbc:h2:mem:testdb
           SPRING_DATASOURCE_USERNAME: sa
           SPRING_DATASOURCE_PASSWORD:
           SPRING_FLYWAY_ENABLED: false
       
-      - name: Generate coverage report
-        run: mvn jacoco:report
-      
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v4
         with:
-          files: backend/target/site/jacoco/jacoco.xml
+          files: idle-items-school-backend/school-common/target/site/jacoco/jacoco.xml,idle-items-school-backend/school-entity/target/site/jacoco/jacoco.xml,idle-items-school-backend/school-service/target/site/jacoco/jacoco.xml,idle-items-school-backend/school-web/target/site/jacoco/jacoco.xml
           flags: backend-unit
           fail_ci_if_error: false
       
@@ -54,7 +51,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: backend-unit-test-results
-          path: backend/target/surefire-reports/
+          path: idle-items-school-backend/school-*/target/surefire-reports/
           retention-days: 14
       
       - name: Upload coverage report
@@ -62,7 +59,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: backend-coverage-report
-          path: backend/target/site/jacoco/
+          path: idle-items-school-backend/school-*/target/site/jacoco/
           retention-days: 14
 
   integration-tests:
@@ -103,7 +100,7 @@ jobs:
       SPRING_FLYWAY_ENABLED: false
     defaults:
       run:
-        working-directory: backend
+        working-directory: idle-items-school-backend
     steps:
       - uses: actions/checkout@v4
       
@@ -115,7 +112,7 @@ jobs:
           cache: maven
       
       - name: Run integration tests
-        run: mvn test -Dtest="*IntegrationTest"
+        run: mvn test -Dtest="*IntegrationTest" -Dsurefire.failIfNoSpecifiedTests=false
         env:
           JWT_SECRET: dGVzdHNlY3JldGtleWZvcnRlc3RpbmdwdXJwb3Nlc29ubHk=
       
@@ -124,7 +121,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: backend-integration-test-results
-          path: backend/target/surefire-reports/
+          path: idle-items-school-backend/school-*/target/surefire-reports/
           retention-days: 14
 
   test-summary:

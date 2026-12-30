@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+
+RED='\033[0;31m'
+YELLOW='\033[0;33m'
+NC='\033[0m'
+
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM)
+
+if [ -z "$STAGED_FILES" ]; then
+  exit 0
+fi
+
+ERRORS=()
+
+check_sensitive_patterns() {
+  local file="$1"
+
+  case "$file" in
+    *.md|*.MD|*.txt|*.rst|*.adoc|*.example|*.sample|*.template)
+      return
+      ;;
+    */example/*|*/examples/*|*/sample/*|*/samples/*|*/doc/*|*/docs/*)
+      return
+      ;;
+  esac
+
+  if ! git show ":$file" > /dev/null 2>&1; then
+    return
+  fi
+
+  local content
+  content=$(git show ":$file" 2>/dev/null | tr -d '\0') || return
+
+  local keywords=("password" "secret" "api_key" "apikey" "access_token" "private_key" "JWT_SECRET")
+  local labels=("密码" "密钥" "API Key" "API Key" "Token" "私钥" "JWT Secret")
+
+  for i in "${!keywords[@]}"; do
+    local kw="${keywords[$i]}"
+    local label="${labels[$i]}"
+    local match_lines
+    match_lines=$(echo "$content" | grep -in "${kw}" 2>/dev/null || true)
+    if [ -n "$match_lines" ]; then
+      while IFS= read -r match; do
+        local line_num
+        line_num=$(echo "$match" | cut -d: -f1)
+        local line_content
+        line_content=$(echo "$match" | cut -d: -f2-)
+        if echo "$line_content" | grep -qiE '(=|:).*[a-zA-Z0-9+/]{8,}'; then
+          if ! echo "$line_content" | grep -qE '\$\{'; then
+            if ! echo "$line_content" | grep -qE '^\s*(#|//)'; then
+              ERRORS+=("${RED}[敏感信息]${NC} $file:$line_num — 检测到可能的硬编码${label}")
+            fi
+          fi
+        fi
+      done <<< "$match_lines"
+    fi
+  done
+}
+
+check_sensitive_files() {
+  local file="$1"
+  local fname
+  fname=$(basename "$file")
+
+  case "$fname" in
+    .env)
+      ERRORS+=("${RED}[敏感文件]${NC} $file — .env 文件不应提交，请使用 .env.example")
+      ;;
+    *.pem|*.key|*.p12|*.jks|*.keystore)
+      ERRORS+=("${RED}[敏感文件]${NC} $file — 私钥/证书文件不应提交")
+      ;;
+    id_rsa*|id_ed25519*|id_ecdsa*)
+      ERRORS+=("${RED}[敏感文件]${NC} $file — SSH 私钥文件不应提交")
+      ;;
+  esac
+
+  case "$file" in
+    */application.yml|*/application-*.yml)
+      if echo "$file" | grep -qvE '(example|template)'; then
+        local content
+        content=$(git show ":$file" 2>/dev/null | tr -d '\0') || return
+        local has_real_secret
+        has_real_secret=$(echo "$content" | grep -c 'password:.*\$\{' || true)
+        local has_hardcoded
+        has_hardcoded=$(echo "$content" | grep -c 'password:.*[a-zA-Z0-9]' || true)
+        if [ "$has_hardcoded" -gt 0 ] && [ "$has_real_secret" -eq 0 ]; then
+          ERRORS+=("${YELLOW}[警告]${NC} $file — 配置文件可能包含硬编码密码，建议使用环境变量 \${VAR}")
+        fi
+      fi
+      ;;
+  esac
+}
+
+for file in $STAGED_FILES; do
+  if [ -f "$file" ]; then
+    check_sensitive_patterns "$file"
+    check_sensitive_files "$file"
+  fi
+done
+
+if [ ${#ERRORS[@]} -gt 0 ]; then
+  echo ""
+  echo "=========================================="
+  echo " pre-commit 检查失败：发现敏感信息风险"
+  echo "=========================================="
+  echo ""
+  for err in "${ERRORS[@]}"; do
+    echo -e "  $err"
+  done
+  echo ""
+  echo "如确认为误报，可使用 --no-verify 跳过检查："
+  echo "  git commit --no-verify -m \"...\""
+  echo ""
+  exit 1
+fi
+
+exit 0

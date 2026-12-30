@@ -1,24 +1,4 @@
 services:
-  postgres:
-    image: postgres:16-alpine
-    container_name: postgres-idle-items
-    ports:
-      - "5433:5432"
-    environment:
-      TZ: ${TZ:-Asia/Shanghai}
-      POSTGRES_USER: ${DB_USERNAME}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: idle_items_school
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d idle_items_school"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-      - app-network
-
   redis:
     image: redis:7-alpine
     container_name: redis-idle-items
@@ -39,11 +19,11 @@ services:
       - app-network
 
   backend:
-    image: school-backend:separate
+    image: idle-items-school-backend:separate
     build:
-      context: ./backend
+      context: ./idle-items-school-backend
       dockerfile: Dockerfile.separate
-    container_name: backend-idle-items
+    container_name: idle-items-school-backend
     ports:
       - "7000:7000"
     environment:
@@ -57,24 +37,22 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
       ENCRYPTION_SECRET_KEY: ${ENCRYPTION_SECRET_KEY}
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:80}
       FILE_UPLOAD_PATH: /var/data/uploads
     volumes:
-      - ./backend/uploads:/var/data/uploads
+      - ./idle-items-school-backend/uploads:/var/data/uploads
     depends_on:
       redis:
-        condition: service_healthy
-      postgres:
         condition: service_healthy
     networks:
       - app-network
 
   frontend:
-    image: idle_items_school-frontend:separate
+    image: idle-items-school-frontend:separate
     build:
-      context: ./frontend
+      context: ./idle-items-school-frontend
       dockerfile: Dockerfile.separate
-    container_name: frontend-idle-items
+    container_name: idle-items-school-frontend
     ports:
       - "5173:80"
     environment:
@@ -85,7 +63,6 @@ services:
       - app-network
 
 volumes:
-  postgres_data:
   redis_data:
 
 networks:
