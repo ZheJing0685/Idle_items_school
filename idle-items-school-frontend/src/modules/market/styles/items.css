@@ -179,7 +179,8 @@
   border-radius: 20px 20px 0 0;
   padding: 24px;
   padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-  transform: translateY(100%);
+  /* 避免 WebKit 将小数高度取整后在视口底部留下细边。 */
+  transform: translateY(calc(100% + 1px));
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   max-height: 80vh;
   max-height: 85dvh;

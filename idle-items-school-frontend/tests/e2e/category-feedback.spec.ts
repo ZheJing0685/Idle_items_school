@@ -112,6 +112,17 @@ test('手机端校验描述、预览并移除截图，失败后可带原图重�
   await submit.click();
   await expect(page.getByText('请填写详细描述')).toBeVisible();
   expect(attempts).toBe(0);
+  // WebKit 的网络记录会省略 multipart 中的 Blob 内容，在发送前读取实际表单。
+  const submissions = await page.evaluateHandle(async () => {
+    // @ts-expect-error 浏览器通过 Vite 加载运行中的请求实例。
+    const { default: client } = await import('/src/api/config/axios.ts');
+    const forms: FormData[] = [];
+    client.interceptors.request.use((config: import('axios').InternalAxiosRequestConfig) => {
+      if (config.data instanceof FormData) forms.push(config.data);
+      return config;
+    });
+    return forms;
+  });
   await description.fill('选择商品封面后一直在加载');
   await page
     .locator('.editor input[type=file]')
@@ -127,8 +138,18 @@ test('手机端校验描述、预览并移除截图，失败后可带原图重�
   await submit.click();
   const body = (await request).postDataBuffer()?.toString('utf-8');
   expect(body).toContain('name="feedback"');
-  expect(body).toContain('"feedbackType":"SUGGESTION"');
   expect(body?.match(/name="images"/g)).toHaveLength(1);
+  const payloads = await submissions.evaluate(forms => Promise.all(forms.map(async form => {
+    const feedback = form.get('feedback');
+    if (!(feedback instanceof Blob)) throw new Error('缺少反馈内容');
+    return JSON.parse(await feedback.text());
+  })));
+  expect(payloads).toHaveLength(2);
+  expect(payloads[0]).toMatchObject({
+    feedbackType: 'SUGGESTION',
+    description: '选择商品封面后一直在加载',
+  });
+  expect(payloads[1]).toEqual(payloads[0]);
   await expect(page.getByRole('img', { name: '截图 1' })).toHaveCount(0);
   await expect(description).toHaveValue('');
   expect(attempts).toBe(2);

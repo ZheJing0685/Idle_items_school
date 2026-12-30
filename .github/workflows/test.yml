@@ -57,16 +57,17 @@ jobs:
 
   e2e-tests:
     name: E2E Tests
-    runs-on: ubuntu-latest
+    # Playwright 1.60 has browser binaries for Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     needs: [frontend-unit-tests]
     services:
       mysql:
         image: mysql:8.0
         env:
-          MYSQL_ROOT_PASSWORD: root
+          MYSQL_ROOT_PASSWORD: root-${{ github.run_id }}-${{ github.run_attempt }}
           MYSQL_DATABASE: testdb
           MYSQL_USER: testuser
-          MYSQL_PASSWORD: testpass
+          MYSQL_PASSWORD: test-${{ github.run_id }}-${{ github.run_attempt }}
         ports:
           - 3306:3306
         options: >-
@@ -86,11 +87,11 @@ jobs:
     env:
       SPRING_DATASOURCE_URL: jdbc:mysql://localhost:3306/testdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: testuser
-      SPRING_DATASOURCE_PASSWORD: testpass
-      SPRING_REDIS_HOST: localhost
-      SPRING_REDIS_PORT: 6380
-      JWT_SECRET: dGVzdHNlY3JldGtleWZvcnRlc3RpbmdwdXJwb3Nlc29ubHk=
+      SPRING_DATASOURCE_PASSWORD: test-${{ github.run_id }}-${{ github.run_attempt }}
+      REDIS_HOST: localhost
+      REDIS_PORT: 6380
       SPRING_FLYWAY_ENABLED: false
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
     steps:
       - uses: actions/checkout@v4
       
@@ -115,28 +116,35 @@ jobs:
       - name: Start backend server
         working-directory: idle-items-school-backend
         run: |
-          java -jar school-web/target/school-web-1.0.0.jar &
-          echo "Waiting for backend to start..."
-          for i in $(seq 1 30); do
-            if curl -s http://localhost:7000/actuator/health | grep -q "UP"; then
-              echo "Backend is ready!"
+          export JWT_SECRET="$(openssl rand -hex 64)"
+          export ENCRYPTION_SECRET_KEY="$(openssl rand -hex 32)"
+          java -jar school-web/target/school-web-1.0.0.jar > "$RUNNER_TEMP/backend.log" 2>&1 &
+          backend_pid=$!
+          for attempt in {1..30}; do
+            if ! kill -0 "$backend_pid" 2>/dev/null; then
               break
             fi
-            echo "Attempt $i/30..."
+            if curl -fs --max-time 2 http://localhost:7000/actuator/health | jq -e '.status == "UP"' >/dev/null; then
+              echo "Backend ready on attempt $attempt"
+              exit 0
+            fi
             sleep 2
           done
-      
+          echo "::error::Backend exited or failed to become healthy"
+          tail -n 100 "$RUNNER_TEMP/backend.log"
+          exit 1
+
       - name: Install frontend dependencies
         working-directory: idle-items-school-frontend
         run: npm ci
       
       - name: Install Playwright browsers
         working-directory: idle-items-school-frontend
-        run: npx playwright install --with-deps
+        run: npx playwright install --with-deps --only-shell
       
       - name: Run E2E tests
         working-directory: idle-items-school-frontend
-        run: npm run test:e2e
+        run: npm run test:e2e -- --workers=2
       
       - name: Upload test results
         if: always()
@@ -151,5 +159,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-screenshots
-          path: idle-items-school-frontend/tests/reports/playwright/**/*.png
+          path: idle-items-school-frontend/test-results/**/*.png
           retention-days: 7

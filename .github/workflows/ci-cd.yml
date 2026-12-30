@@ -10,9 +10,14 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    if: github.event.workflow_run.conclusion == 'success'
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.event == 'push' && github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
       
       # Build frontend
       - name: Build Frontend
@@ -45,10 +50,19 @@ jobs:
     name: Build and Deploy Docker Images
     runs-on: ubuntu-latest
     needs: [build]
-    if: github.ref == 'refs/heads/main'
+    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main'
+    permissions:
+      contents: read
+      packages: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Set lowercase container repository
+        run: echo "IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
 
       - name: Download backend build
         uses: actions/download-artifact@v4
@@ -78,7 +92,9 @@ jobs:
           context: ./idle-items-school-backend
           file: ./idle-items-school-backend/Dockerfile
           push: true
-          tags: ghcr.io/${{ github.repository }}/idle-items-school-backend:latest,ghcr.io/${{ github.repository }}/idle-items-school-backend:${{ github.sha }}
+          tags: |
+            ${{ env.IMAGE_PREFIX }}/idle-items-school-backend:latest
+            ${{ env.IMAGE_PREFIX }}/idle-items-school-backend:${{ github.event.workflow_run.head_sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -88,6 +104,8 @@ jobs:
           context: ./idle-items-school-frontend
           file: ./idle-items-school-frontend/Dockerfile
           push: true
-          tags: ghcr.io/${{ github.repository }}/idle-items-school-frontend:latest,ghcr.io/${{ github.repository }}/idle-items-school-frontend:${{ github.sha }}
+          tags: |
+            ${{ env.IMAGE_PREFIX }}/idle-items-school-frontend:latest
+            ${{ env.IMAGE_PREFIX }}/idle-items-school-frontend:${{ github.event.workflow_run.head_sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

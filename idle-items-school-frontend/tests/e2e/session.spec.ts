@@ -154,14 +154,17 @@ test('多个标签页续期时串行轮换 Cookie', async ({ page, context }) =>
   const other = await context.newPage();
   await other.route('**/session-test', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><html><body></body></html>' }));
   await other.goto('/session-test');
-  await context.addCookies([{ name: 'refresh_token', value: 'session-test-0', url: 'http://127.0.0.1:5173', httpOnly: true }]);
+  await context.addCookies([{ name: 'refresh_token', value: 'session-test-0', url: new URL(page.url()).origin, httpOnly: true }]);
   let refreshValue = 'session-test-0';
   let generation = 0;
   let staleRequests = 0;
   let valid = false;
   for (const target of [page, other]) {
     await target.route('**/api/auth/refresh', async route => {
-      if (!route.request().headers().cookie?.includes('refresh_token=' + refreshValue)) {
+      // WebKit 在路由拦截阶段尚未附加 Cookie，请求到达时检查该地址可用的凭据。
+      const cookies = await context.cookies(route.request().url());
+      const refreshCookie = cookies.find(cookie => cookie.name === 'refresh_token');
+      if (refreshCookie?.value !== refreshValue) {
         staleRequests++;
         await route.fulfill({ status: 401, json: { code: 401 } });
         return;
@@ -183,6 +186,10 @@ test('多个标签页续期时串行轮换 Cookie', async ({ page, context }) =>
   })));
   expect(results).toEqual([true, true]);
   expect(staleRequests).toBe(0);
+  expect(generation).toBeGreaterThan(0);
+  expect(await context.cookies(page.url())).toContainEqual(
+    expect.objectContaining({ name: 'refresh_token', value: refreshValue, httpOnly: true }),
+  );
   await other.close();
 });
 
